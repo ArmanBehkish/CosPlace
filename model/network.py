@@ -7,6 +7,20 @@ from torch import nn
 from model.layers import Flatten, L2Norm, GeM
 import augmentations
 import parser
+import torchvision.transforms as T
+import cv2 as cv
+
+args = parser.parse_arguments()
+if args.augmentation_device == "cuda":
+    gpu_augmentation = T.Compose([
+            augmentations.DeviceAgnosticColorJitter(brightness=args.brightness,
+                                                    contrast=args.contrast,
+                                                    saturation=args.saturation,
+                                                    hue=args.hue),
+            augmentations.DeviceAgnosticRandomResizedCrop([512, 512],
+                                                          scale=[1-args.random_resized_crop, 1]),
+            T.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        ])
 
 CHANNELS_NUM_IN_LAST_CONV = {
         "resnet18": 512,
@@ -63,6 +77,72 @@ class GeoLocalizationNet(nn.Module):
             x = self.backbone(x)
             x = self.aggregation(x)
             return x
+
+        ### guassian pyramid
+        # elif args.run_multiscale == 3 and self.training:
+        #     nr_guassians = 4
+        #     array_images = torch.split(x,1,0)
+        #     gausian_batch = []
+        #     for img in array_images:
+        #         G = img.squeeze(0)    #tensor
+        #         gp = [G]
+        #         for i in range(nr_guassians):
+        #             G = cv.pyrDown(G.numpy())     #numpy
+        #             gp.append(T.functional.to_tensor(G))
+        #         gp to tensor
+        #         gp transform
+        #         get descriptors
+        #         avg descriptors
+
+
+
+
+
+def GuassianPyramids(iamges):
+    if len(images.shape) == 4: 
+        ind_images = torch.split(images,1,0)
+        gausian_batch = []
+        for img in ind_images:
+            G = img.squeeze(0)
+            gp = [G]
+            for i in range(nr_guassians):
+                G = cv.pyrDown(G.numpy())
+                gp.append(T.functional.to_tensor(G))
+            gausian_batch.append(gp)
+        
+
+        
+        images = images.numpy()
+        gp = [cv.pyrDown(images[i]) for i in range(4)]
+     
+     type(T.functional.to_tensor(TT.squeeze(0)))
+     
+     
+        G = A.copy()
+gpA = [G]
+for i in range(4):
+    G = cv.pyrDown(G)
+    gpA.append(G)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         else:
             x = self.backbone(x)

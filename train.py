@@ -7,6 +7,7 @@ from tqdm import tqdm
 import multiprocessing
 from datetime import datetime
 import torchvision.transforms as T
+import cv2 as cv
 torch.backends.cudnn.benchmark= True  # Provides a speedup
 
 import test
